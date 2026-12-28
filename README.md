@@ -79,7 +79,11 @@ python3 pc/run_pc.py /tmp/stage 8104          # http://127.0.0.1:8104/
 the search for a fault in the gas measurement and are not copied to the device. The register addresses in that document are partly outdated;
 the ones in `bme680.py` count. `webserver-old.py` is the previous web interface and is no longer used.
 
-## Third-party parts
+## Licence
+
+MIT, see [LICENSE](LICENSE). The oxinon.com logo is not covered by the MIT licence; please replace it if you publish your own version.
+
+Parts by others:
 
 - `bme680.py` is based on the driver by ladyada for Adafruit Industries, `neopixel.py` is by Damien P. George and Jim Mussared, both under the
   MIT licence, see [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
