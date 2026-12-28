@@ -1,0 +1,27 @@
+from machine import Pin, I2C
+import bme680
+
+i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000)
+sensor = bme680.BME680_I2C(i2c=i2c, address=0x77)
+
+print("=== BME688 KALIBRIERUNGS-DIAGNOSE ===")
+print()
+print("Heater-Kalibrierungsdaten:")
+print(f"  _heat_range: {sensor._heat_range}")
+print(f"  _heat_val:   {sensor._heat_val}")
+print(f"  _sw_err:     {sensor._sw_err}")
+print()
+print("Gas-Kalibrierungsdaten (par_g1, par_g2, par_g3):")
+print(f"  par_g1: {sensor._gas_calibration[0]}")
+print(f"  par_g2: {sensor._gas_calibration[1]}")
+print(f"  par_g3: {sensor._gas_calibration[2]}")
+print()
+print("Berechnete Heater-Resistance für 300°C:")
+calc_res = sensor._calc_heater_resistance(300)
+print(f"  Berechnet: 0x{calc_res:02X} ({calc_res})")
+print()
+print("Vergleich:")
+print(f"  Manuell geschrieben (MAX): 0xFF (255)")
+print(f"  Treiber berechnet:         0x{calc_res:02X} ({calc_res})")
+print()
+print("=== ENDE ===")

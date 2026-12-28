@@ -1,0 +1,10 @@
+# Sicherungen vom Geraet: enthalten config.json mit WLAN-Passwort
+backup-*/
+config.json
+pc-config.json
+# Firmware-Images (Download: github.com/m5stack/uiflow-micropython/releases)
+*.bin
+firmware/
+# eigenes Repository
+core2-vorlage/
+__pycache__/

@@ -1,0 +1,112 @@
+<form method="POST" action="/save" id="setForm">
+<div class="grid">
+<div class="card">
+<h2>Device</h2>
+<label for="f-name">Device name</label>
+<input id="f-name" name="device_name" maxlength="32" value="__DEVICE_NAME_RAW__">
+<label for="f-sensor">I2C sensor (Grove port)</label>
+<select id="f-sensor" name="sensor" data-noi18n>__SENSOR_OPTIONS__</select>
+<div class="hint">A changed sensor takes effect after the restart; the matching parts of the pages then appear automatically.</div>
+</div>
+
+<div class="card">
+<h2>WiFi</h2>
+<label for="f-ssid">Network name (SSID)</label><input id="f-ssid" name="wifi_ssid" value="__WIFI_SSID__" autocapitalize="none" spellcheck="false">
+<label for="f-pw">Password (empty = unchanged)</label><input id="f-pw" name="wifi_password" type="password" autocomplete="new-password" placeholder="__PW_STATE__">
+<label class="check"><input type="checkbox" name="wifi_open" value="1"> Open network (delete the stored password)</label>
+<div class="hint">Leave the SSID empty to start in setup mode (own access point) on the next boot.</div>
+</div>
+</div>
+
+<div class="card">
+<h2>IP address</h2>
+<div class="kv"><span>Currently</span><span data-noi18n>__NET_NOW__</span></div>
+<input type="hidden" name="static_enabled" value="0">
+<label class="check"><input type="checkbox" name="static_enabled" value="1" __STATIC_CHK__> Use a static IP address (instead of DHCP)</label>
+<div class="row">
+  <div><label for="f-sip">IP address</label><input id="f-sip" name="static_ip" value="__STATIC_IP__" placeholder="192.168.1.60" inputmode="decimal"></div>
+  <div><label for="f-smask">Subnet mask</label><input id="f-smask" name="static_netmask" value="__STATIC_MASK__" placeholder="255.255.255.0" inputmode="decimal"></div>
+  <div><label for="f-sgw">Gateway (router)</label><input id="f-sgw" name="static_gateway" value="__STATIC_GW__" placeholder="192.168.1.1" inputmode="decimal"></div>
+  <div><label for="f-sdns">DNS server</label><input id="f-sdns" name="static_dns" value="__STATIC_DNS__" placeholder="empty = gateway" inputmode="decimal"></div>
+</div>
+<div class="hint">Pick an address outside the router's DHCP range (or reserve it there). In the Core2 access point network use 192.168.4.x with gateway 192.168.4.1. With wrong values the station is no longer reachable in your WiFi. The setup access point is not affected.</div>
+</div>
+
+<div __SENSOR_HIDDEN__>
+<div class="card">
+<h2>BME688 sensor</h2>
+<div class="row">
+  <div><label for="f-i2c">I2C address</label>
+    <select id="f-i2c" name="i2c_address" data-noi18n>
+      <option value="0x77" __I2C_ADDR_77_SEL__>0x77</option>
+      <option value="0x76" __I2C_ADDR_76_SEL__>0x76</option>
+    </select></div>
+  <div><label for="f-tph">Temperature, humidity, pressure every (s)</label><input id="f-tph" name="tph_interval_s" value="__TPH_INTERVAL__" inputmode="decimal"></div>
+  <div><label for="f-gas">Gas / IAQ every (s)</label><input id="f-gas" name="read_interval_s" value="__READ_INTERVAL__" inputmode="decimal"></div>
+</div>
+<div class="hint">Temperature, humidity and pressure are measured with the gas heater off, so 2 s is fine (min. 1 s). Only the gas reading fires the heater (about 300 °C); keep it at 60 s or more.</div>
+<h3>Calibration offsets</h3>
+<div class="row">
+  <div><label for="f-ot">Temperature (&deg;C)</label><input id="f-ot" name="temperature" value="__TEMPERATURE__" inputmode="decimal"></div>
+  <div><label for="f-oh">Humidity (%)</label><input id="f-oh" name="humidity" value="__HUMIDITY__" inputmode="decimal"></div>
+  <div><label for="f-op">Pressure (hPa)</label><input id="f-op" name="pressure" value="__PRESSURE__" inputmode="decimal"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Air quality (IAQ)</h2>
+<div class="row">
+  <div><label for="f-mode">Baseline mode</label>
+    <select id="f-mode" name="iaq_baseline_mode">
+      <option value="fixed" __IAQ_MODE_FIXED_SEL__>Fixed (calibrate once at boot)</option>
+      <option value="rolling" __IAQ_MODE_ROLLING_SEL__>Rolling (keeps adapting)</option>
+    </select></div>
+  <div><label for="f-bi">Burn-in readings</label><input id="f-bi" name="iaq_burn_in_readings" value="__IAQ_BURN_IN__" inputmode="numeric"></div>
+  <div><label for="f-bf">Burn-in factor</label><input id="f-bf" name="iaq_burn_in_factor" value="__IAQ_BURN_IN_FACTOR__" inputmode="decimal"></div>
+</div>
+<div class="row">
+  <div><label for="f-tu">Tau up (h)</label><input id="f-tu" name="iaq_tau_up_h" value="__IAQ_TAU_UP__" inputmode="decimal"></div>
+  <div><label for="f-td">Tau down (h)</label><input id="f-td" name="iaq_tau_down_h" value="__IAQ_TAU_DOWN__" inputmode="decimal"></div>
+  <div><label for="f-ht">Ideal humidity (%)</label><input id="f-ht" name="iaq_humidity_target" value="__IAQ_HUM_TARGET__" inputmode="decimal"></div>
+  <div><label for="f-hw">Humidity weight (0&ndash;1)</label><input id="f-hw" name="iaq_humidity_weight" value="__IAQ_HUM_WEIGHT__" inputmode="decimal"></div>
+</div>
+<div class="kv" style="margin-top:12px"><span>Calibration time until the first score</span><span data-noi18n>__IAQ_BURN_IN_EFF__ &times; __GAS_S__ s &asymp; __IAQ_BURN_IN_MIN__ min</span></div>
+<div class="hint">Calibration takes burn-in readings &times; factor gas readings. The humidity weight is the share of the score driven by humidity; the rest comes from the gas resistance.</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h2>Remote station</h2>
+<label for="f-rip">IP of the second station (empty = off)</label><input id="f-rip" name="remote_ip" value="__REMOTE_IP__" placeholder="192.168.1.42" autocapitalize="none" spellcheck="false">
+<label for="f-dp">Differential pressure offset (Pa)</label><input id="f-dp" name="dp_offset_pa" value="__DP_OFFSET__" inputmode="decimal">
+<div class="hint">A second, identical station shown as &ldquo;Remote&rdquo; in the overview. Your browser fetches it directly, so it must be able to reach both stations. The offset only shifts the differential pressure (steady &minus;75 Pa at the same height: enter 75).</div>
+</div>
+
+<div class="card">
+<h2>24 h log</h2>
+<input type="hidden" name="log_enabled" value="0">
+<label class="check"><input type="checkbox" name="log_enabled" value="1" __LOG_ENABLED_CHK__> Keep a 24 h log in RAM (CSV download)</label>
+<div class="kv" style="margin-top:10px"><span>Currently</span><span>__LOG_ACTUAL__</span></div>
+<label for="f-li">Log interval (s)</label><input id="f-li" name="log_interval_s" value="__LOG_INTERVAL__" inputmode="numeric">
+<div class="row">
+  <div><label for="f-csv">CSV format</label>
+    <select id="f-csv" name="csv_format">
+      <option value="de" __CSV_DE_SEL__>Excel German ( ; and 1,23 )</option>
+      <option value="std" __CSV_STD_SEL__>Standard ( , and 1.23 )</option>
+    </select></div>
+  <div><label for="f-tz">CSV time</label>
+    <select id="f-tz" name="csv_timezone">
+      <option value="europe" __TZ_EU_SEL__>Berlin (CET/CEST)</option>
+      <option value="utc" __TZ_UTC_SEL__>UTC</option>
+    </select></div>
+</div>
+<div class="hint">One averaged row per interval: 60 s need 37 KB of RAM, 30 s need 75 KB. If RAM is too tight at boot, a longer interval is used automatically.</div>
+</div>
+</div>
+</div>
+
+<div class="sticky">
+<button type="submit" class="primary">Save &amp; restart</button>
+<div id="status"></div>
+</div>
+</form>

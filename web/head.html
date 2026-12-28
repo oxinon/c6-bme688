@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__DEVICE_NAME__ - NanoC6 Station</title>
+<link rel="icon" type="image/png" href="/static/assets/img/logo.png?v=__V__">
+<!-- 1. Theme (Browser) und Farbschema (Station) sofort setzen, damit nichts aufblitzt -->
+<script>
+(() => { const g = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, d = document.documentElement;
+  d.dataset.theme = g('oxinonTheme') || 'dark'; d.dataset.width = g('oxinonWidth') === 'fixed' ? 'fixed' : 'full'; d.dataset.accent = '__ACCENT__';
+  const z = parseFloat(g('oxinonZoom')); if (z >= 1 && z <= 1.5) d.style.setProperty('--ui-zoom', z); })();
+</script>
+<!-- 2. Sprache (i18n.js) und Helfer: ein Buendel, denn der C6 hat nur wenige Sockets -->
+<script src="/static/assets/js/all.js?v=__V__"></script>
+<!-- 3. Design: alle Stylesheets der Vorlage in einer Datei (copy_to_nanoc6_bme688.sh baut sie) -->
+<link rel="stylesheet" href="/static/assets/css/all.css?v=__V__">
+<script>var CFG = __CFG_JSON__;</script>
+</head>
+<body>
+<header class="brand v2-head">
+  <a href="/" class="brand-home" aria-label="To the start page">
+    <img src="/static/assets/img/logo.png?v=__V__" alt="">
+    <div class="brand-text"><div class="title" data-noi18n>NANOC6 BME688</div><div class="domain" data-noi18n>__DEVICE_NAME__ &middot; <span id="my-ip">__MY_IP__</span></div></div>
+  </a>
+  <a href="/" class="v2-plant" id="hubState" title="Air quality">
+    <span class="status-dot" id="hubDot"></span><span id="hubCount">&ndash;</span><small id="clock" data-noi18n>--:--</small>
+  </a>
+  <nav class="v2-dots" aria-label="Pages">
+__NAV__
+  </nav>
+  <button type="button" class="menu-btn" aria-label="Open menu" aria-controls="menuPanel" aria-expanded="false" onclick="toggleMenu()">
+    <span class="menu-icon"><span></span><span></span><span></span></span>
+  </button>
+</header>
+
+<div class="settings-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<aside class="settings-panel v2-menu" id="menuPanel" aria-label="Menu">
+  <div class="settings-header"><span>Menu</span><button type="button" class="settings-close" onclick="closeMenu()" aria-label="Close">✕</button></div>
+  <div class="settings-body">
+    <details class="s-sec" open>
+      <summary>Appearance</summary>
+      <div class="s-body">
+        <div class="s-row"><label for="langSel">Language</label><select class="lang-sel" id="langSel" onchange="setLang(this.value)" data-noi18n>
+          <option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></div>
+        <div class="s-row"><span>Dark mode</span><span class="opt" role="group" aria-label="Dark mode">
+          <button type="button" data-set-theme="dark" onclick="setTheme('dark')">On</button><button type="button" data-set-theme="light" onclick="setTheme('light')">Off</button></span></div>
+        <div class="s-row"><span>Color theme</span><span class="opt" role="group" aria-label="Color theme">
+          <button type="button" data-set-accent="blue" onclick="setAccent('blue')"><i class="swatch blue"></i><span>Blue</span></button><button type="button" data-set-accent="red" onclick="setAccent('red')"><i class="swatch red"></i><span>Red</span></button></span></div>
+        <div class="s-row"><span>Scaling</span><span class="opt" role="group" aria-label="Scaling">
+          <button type="button" data-set-zoom="1" onclick="setZoom(1)">100 %</button><button type="button" data-set-zoom="1.15" onclick="setZoom(1.15)">115 %</button><button type="button" data-set-zoom="1.3" onclick="setZoom(1.3)">130 %</button><button type="button" data-set-zoom="1.5" onclick="setZoom(1.5)">150 %</button></span></div>
+        <div class="s-row"><span>Page width</span><span class="opt" role="group" aria-label="Page width">
+          <button type="button" data-set-width="full" onclick="setWidth('full')">Window</button><button type="button" data-set-width="fixed" onclick="setWidth('fixed')">Limited</button></span></div>
+        <p class="s-note">Dark mode, scaling and page width are remembered by this browser, the color theme applies to all devices.</p>
+      </div>
+    </details>
+    <details class="s-sec" open>
+      <summary>Pages</summary>
+      <div class="s-body">
+__MENU_PAGES__
+      </div>
+    </details>
+    <details class="s-sec" open>
+      <summary>This page</summary>
+      <div class="s-body" id="menuThis"><p class="s-note">&ndash;</p></div>
+    </details>
+    <details class="s-sec">
+      <summary>Quick access</summary>
+      <div class="s-body">
+        <div class="q-grid">
+__QUICK__
+        </div>
+      </div>
+    </details>
+    <details class="s-sec">
+      <summary>Info</summary>
+      <div class="s-body">
+        <div class="s-row"><span>Device</span><span class="v2-val" data-noi18n>M5Stack NanoC6 &middot; __SENSOR_NAME__</span></div>
+        <div class="s-row"><span>Version</span><span class="v2-val" data-noi18n>__VERSION__</span></div>
+        <div class="s-row"><span>Firmware</span><span class="v2-val" data-noi18n>__FW__</span></div>
+        <div class="s-row"><span>Address</span><span class="v2-val" data-noi18n>__MY_IP__</span></div>
+        <div class="s-row"><span>Free RAM</span><span class="v2-val mem-free" data-noi18n>&ndash;</span></div>
+      </div>
+    </details>
+  </div>
+  <div class="settings-footer">&copy; 2026 oxinon.com</div>
+</aside>
+
+<main class="container">
+<div class="card stack">
+  <div class="page-head">
+    <div>
+      <h2>__PN__<span>__HEADING__</span></h2>
+      <p class="sub"><span>__SUB__</span></p>
+    </div>
+    <div class="pills" id="pills"><span id="wifi-badge" class="pill"><i>&middot;</i>WiFi</span><span id="sensor-badge" class="pill"><i>&middot;</i>Sensor</span></div>
+  </div>
+<div class="wrap">

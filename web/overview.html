@@ -1,0 +1,74 @@
+<div class="card" __NOSENSOR_HIDDEN__>
+<h2>Sensor</h2>
+<div class="hint" style="margin-top:0">No I2C sensor selected. If one is connected to the Grove port, choose it under <a href="/settings">Settings</a>.</div>
+</div>
+<div __SENSOR_HIDDEN__>
+<div class="card">
+<div class="cardhead"><h2>Local &middot; live</h2><span class="pill info" id="iaq-confidence-badge"><i>&middot;</i>&ndash;</span></div>
+<div class="mts">
+  <div class="mt"><div class="l">Temperature</div><div class="v" id="m-temp" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Humidity</div><div class="v" id="m-hum" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Pressure</div><div class="v" id="m-pres" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Gas resistance</div><div class="v" id="m-gas" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Air quality (IAQ)</div><div class="v" id="m-iaq" data-noi18n>&ndash;</div></div>
+</div>
+</div>
+
+<div class="card" id="remote-card" hidden>
+<div class="cardhead"><h2><span>Remote</span> &middot; <span id="r-name" data-noi18n>&ndash;</span></h2><span id="r-badge" class="pill"><i>&middot;</i>&ndash;</span></div>
+<div class="mts">
+  <div class="mt"><div class="l">Temperature</div><div class="v" id="r-temp" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Humidity</div><div class="v" id="r-hum" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Pressure</div><div class="v" id="r-pres" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Gas resistance</div><div class="v" id="r-gas" data-noi18n>&ndash;</div></div>
+  <div class="mt"><div class="l">Air quality (IAQ)</div><div class="v" id="r-iaq" data-noi18n>&ndash;</div></div>
+</div>
+<div class="hint"><span>Address</span>: <span id="r-ip" data-noi18n>&ndash;</span></div>
+</div>
+
+<div class="card">
+<div class="cardhead"><h2>History</h2>
+  <select id="range-select" onchange="onRangeChange()" style="width:auto;min-width:170px" aria-label="Period">
+    <option value="5">Last 5 minutes</option>
+    <option value="10" selected>Last 10 minutes</option>
+    <option value="30">Last 30 minutes</option>
+    <option value="60">Last 1 hour</option>
+    <option value="180">Last 3 hours</option>
+    <option value="360">Last 6 hours</option>
+    <option value="720">Last 12 hours</option>
+    <option value="1440">Last 24 hours</option>
+  </select>
+</div>
+<div class="hint" style="margin-top:0">With the 24 h log switched on, the station supplies the last 24 h when the page opens. Without it, values are only collected while this page stays open. Solid = local, dashed = remote.</div>
+<div class="charts">
+  <div><div class="chart-title">Temperature (&deg;C)</div><canvas class="chart" id="chart-temp"></canvas></div>
+  <div><div class="chart-title">Humidity (%)</div><canvas class="chart" id="chart-hum"></canvas></div>
+  <div><div class="chart-title">Pressure (hPa)</div><canvas class="chart" id="chart-pres"></canvas></div>
+  <div><div class="chart-title">Air quality (IAQ, 0&ndash;100)</div><canvas class="chart" id="chart-iaq"></canvas></div>
+  <div><div class="chart-title">Gas resistance (k&Omega;)</div><canvas class="chart" id="chart-gas"></canvas></div>
+  <div id="dp-block" hidden><div class="chart-title"><b>Differential pressure local &minus; remote (Pa)</b><span data-noi18n>Offset __DP_OFFSET__ Pa</span></div><canvas class="chart" id="chart-dp"></canvas>
+  <div class="hint">Positive = local pressure higher than remote. 1 hPa = 100 Pa, roughly 12 Pa per metre of height. A constant offset between two sensors is normal; zero it in the settings.</div></div>
+</div>
+</div>
+</div>
+
+<div class="grid">
+<div class="card" __SENSOR_HIDDEN__>
+<h2>IAQ calibration</h2>
+<div class="kv"><span>Baseline confidence</span><span id="iaq-conf" data-noi18n>&ndash;</span></div>
+<div class="kv"><span>Baseline mode</span><span id="iaq-mode-label">&ndash;</span></div>
+<button type="button" onclick="recalibrate()">Recalibrate now</button>
+<div id="recalibrate-status" class="hint"></div>
+<div class="hint">Resets the baseline immediately, best right after airing out. A short click on the button on the device does the same; holding it for 5 s restarts the station.</div>
+</div>
+<div class="card">
+<h2>Data and memory</h2>
+<div class="kv"><span>Free RAM</span><span class="mem-free" data-noi18n>&ndash;</span></div>
+<div class="kv" __BUF_HIDDEN__><span>Collector buffer</span><span id="buf-info">&ndash;</span></div>
+<div class="kv" __BUF_HIDDEN__><span>Last fetch by the collector</span><span id="buf-fetch">&ndash;</span></div>
+<div class="kv"><span>24 h log</span><span id="log-info">__LOG_STATE__</span></div>
+<a class="btn" href="/buffer.csv" __BUF_HIDDEN__>Buffer as CSV</a>
+<a class="btn" href="/log.csv" __LOG_HIDDEN__>24 h log as CSV</a>
+<div class="hint" __BUF_HIDDEN__>The buffer keeps every reading of up to 1 h until the collector (Core2) has fetched and acknowledged it. Buffer and log are in RAM and are cleared by a restart.</div>
+</div>
+</div>

@@ -1,0 +1,200 @@
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); ADDR = 0x77; r = lambda reg: i2c.readfrom_mem(ADDR, reg, 1)[0]; print('=== BME688 TEST ==='); print('CHIP_ID 0xD0 = 0x%02X' % r(0xD0)); print('VARIANT 0xF0 = 0x%02X' % r(0xF0)); print('GAS_0 0x70 = 0x%02X' % r(0x70)); print('GAS_1 0x71 = 0x%02X' % r(0x71)); print('MEAS 0x74 = 0x%02X' % r(0x74)); print('HEAT 0x5A = 0x%02X' % r(0x5A)); print('WAIT 0x64 = 0x%02X' % r(0x64)); print('--- 0x1D bis 0x2D ---'); [print('0x%02X = 0x%02X' % (reg, r(reg))) for reg in range(0x1D, 0x2E)]; print('=== ENDE ===')"
+=== BME688 TEST ===
+CHIP_ID 0xD0 = 0x61
+VARIANT 0xF0 = 0x01
+GAS_0 0x70 = 0x00
+GAS_1 0x71 = 0x20
+MEAS 0x74 = 0x8C
+HEAT 0x5A = 0x6D
+WAIT 0x64 = 0x65
+--- 0x1D bis 0x2D ---
+0x1D = 0x00
+0x1E = 0x00
+0x1F = 0x54
+0x20 = 0x11
+0x21 = 0x70
+0x22 = 0x78
+0x23 = 0xF1
+0x24 = 0x20
+0x25 = 0x57
+0x26 = 0xD2
+0x27 = 0x80
+0x28 = 0x00
+0x29 = 0x00
+0x2A = 0x00
+0x2B = 0x04
+0x2C = 0x79
+0x2D = 0x3D
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda reg: i2c.readfrom_mem(A, reg, 1)[0]; print('===BME688 GAS RAW TEST==='); print('--- 10 Messungen ---'); [print('Messung %d: LSB=0x%02X, MSB=0x%02X' % (n, r(0x2D), r(0x2C))) for n in range(10)]; print('=== ENDE ===')"
+===BME688 GAS RAW TEST===
+--- 10 Messungen ---
+Messung 0: LSB=0x3D, MSB=0x79
+Messung 1: LSB=0x3D, MSB=0x79
+Messung 2: LSB=0x3D, MSB=0x79
+Messung 3: LSB=0x3D, MSB=0x79
+Messung 4: LSB=0x3D, MSB=0x79
+Messung 5: LSB=0x3D, MSB=0x79
+Messung 6: LSB=0x3D, MSB=0x79
+Messung 7: LSB=0x3D, MSB=0x79
+Messung 8: LSB=0x3D, MSB=0x79
+Messung 9: LSB=0x3D, MSB=0x79
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 MESSZYKLUS TEST ==='); print('CHIP ID:', hex(r(0xD0))); print('CTRL_MEAS alt:', hex(r(0x74))); print('CTRL_GAS_1 alt:', hex(r(0x71))); print('--- Messungen ---'); [ (i2c.writeto_mem(A, 0x74, bytes([r(0x74) & 0xFC | 1])), time.sleep(0.2), print('Messung', n, 'STATUS=', hex(r(0x1D)), 'GAS=', hex(r(0x2C)), hex(r(0x2D))), time.sleep(1)) for n in range(10) ]; print('=== ENDE ===')"
+=== BME688 MESSZYKLUS TEST ===
+CHIP ID: 0x61
+CTRL_MEAS alt: 0x8c
+CTRL_GAS_1 alt: 0x20
+--- Messungen ---
+Messung 0 STATUS= 0x80 GAS= 0xff 0xfd
+Messung 1 STATUS= 0x80 GAS= 0xd7 0x7d
+Messung 2 STATUS= 0x80 GAS= 0xaf 0xfd
+Messung 3 STATUS= 0x80 GAS= 0x88 0x7d
+Messung 4 STATUS= 0x80 GAS= 0x6b 0xbd
+Messung 5 STATUS= 0x80 GAS= 0x53 0xbd
+Messung 6 STATUS= 0x80 GAS= 0x3f 0x3d
+Messung 7 STATUS= 0x80 GAS= 0x2f 0x3d
+Messung 8 STATUS= 0x80 GAS= 0x21 0x7d
+Messung 9 STATUS= 0x80 GAS= 0x14 0x3d
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 KORRIGIERTER GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); print('--- Starte Messungen ---'); [ (i2c.writeto_mem(A, 0x74, bytes([(r(0x74) & 0xFC) | 1])), time.sleep(0.15), print('Messung', n, 'STATUS=', hex(r(0x1D)), 'ADC_GAS=', int(((r(0x2C) << 8 | r(0x2D)) >> 6)), 'RANGE=', (r(0x2D) & 0x0F))), time.sleep(0.5)) for n in range(10) ]; print('=== ENDE ===')"
+Traceback (most recent call last):
+  File "<stdin>", line 1
+SyntaxError: invalid syntax
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 KORRIGIERTER GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); print('--- Starte Messungen ---'); [ (i2c.writeto_mem(A, 0x74, bytes([(r(0x74) & 0xFC) | 1])), time.sleep(0.15), print('Messung', n, 'STATUS=', hex(r(0x1D)), 'ADC_GAS=', int(((r(0x2C) << 8 | r(0x2D)) >> 6)), 'RANGE=', (r(0x2D) & 0x0F))), time.sleep(0.5)) for n in range(10) ]; print('=== ENDE ===')"
+Traceback (most recent call last):
+  File "<stdin>", line 1
+SyntaxError: invalid syntax
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 KORRIGIERTER GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); print('--- Starte Messungen ---')
+for n in range(10):
+    i2c.writeto_mem(A, 0x74, bytes([(r(0x74) & 0xFC) | 1]))
+    time.sleep(0.15)
+    print('Messung', n, 'STATUS=', hex(r(0x1D)), 'ADC_GAS=', ((r(0x2C) << 8 | r(0x2D)) >> 6), 'RANGE=', (r(0x2D) & 0x0F))
+    time.sleep(0.5)
+print('=== ENDE ===')"
+=== BME688 KORRIGIERTER GAS-TEST ===
+--- Starte Messungen ---
+Messung 0 STATUS= 0x20 ADC_GAS= 80 RANGE= 13
+Messung 1 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 2 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 3 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 4 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 5 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 6 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 7 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 8 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 9 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 KORRIGIERTER GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); print('--- Starte Messungen ---')
+for n in range(10):
+    i2c.writeto_mem(A, 0x74, bytes([(r(0x74) & 0xFC) | 1]))
+    time.sleep(0.15)
+    print('Messung', n, 'STATUS=', hex(r(0x1D)), 'ADC_GAS=', ((r(0x2C) << 8 | r(0x2D)) >> 6), 'RANGE=', (r(0x2D) & 0x0F))
+    time.sleep(0.5)
+print('=== ENDE ===')"
+=== BME688 KORRIGIERTER GAS-TEST ===
+--- Starte Messungen ---
+Messung 0 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 1 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 2 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 3 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 4 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 5 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 6 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 7 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 8 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 9 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 KORRIGIERTER GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); print('--- Starte Messungen ---')
+for n in range(10):
+    i2c.writeto_mem(A, 0x74, bytes([(r(0x74) & 0xFC) | 1]))
+    time.sleep(0.15)
+    print('Messung', n, 'STATUS=', hex(r(0x1D)), 'ADC_GAS=', ((r(0x2C) << 8 | r(0x2D)) >> 6), 'RANGE=', (r(0x2D) & 0x0F))
+    time.sleep(0.5)
+print('=== ENDE ===')"
+=== BME688 KORRIGIERTER GAS-TEST ===
+--- Starte Messungen ---
+Messung 0 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 1 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 2 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 3 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 4 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 5 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 6 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 7 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 8 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+Messung 9 STATUS= 0xa0 ADC_GAS= 0 RANGE= 4
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 VOLLER GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); print('--- Starte Messungen ---')
+for n in range(10):
+    ctrl = (r(0x74) & 0xFC) | 0x01
+    i2c.writeto_mem(A, 0x74, bytes([ctrl]))
+    time.sleep(0.25)
+    status = r(0x1D)
+    adc_gas = ((r(0x2C) << 8) | r(0x2D)) >> 6
+    gas_range = r(0x2D) & 0x0F
+    print('Messung', n, 'STATUS=', hex(status), 'ADC_GAS=', adc_gas, 'RANGE=', gas_range)
+    time.sleep(0.5)
+print('=== ENDE ===')"
+=== BME688 VOLLER GAS-TEST ===
+--- Starte Messungen ---
+Messung 0 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 1 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 2 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 3 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 4 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 5 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 6 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 7 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 8 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 9 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 FIX GAS-TEST ==='); i2c.writeto_mem(A, 0x5A, b'\x73'); i2c.writeto_mem(A, 0x64, b'\x65'); i2c.writeto_mem(A, 0x71, b'\x10'); i2c.writeto_mem(A, 0x74, b'\x84'); print('--- Starte Messungen ---')
+for n in range(10):
+    i2c.writeto_mem(A, 0x74, b'\x85')
+    time.sleep(0.3)
+    status = r(0x1D)
+    adc_gas = ((r(0x2C) << 8) | r(0x2D)) >> 6
+    gas_range = r(0x2D) & 0x0F
+    print('Messung', n, 'STATUS=', hex(status), 'ADC_GAS=', adc_gas, 'RANGE=', gas_range)
+    time.sleep(0.5)
+print('=== ENDE ===')"
+=== BME688 FIX GAS-TEST ===
+--- Starte Messungen ---
+Messung 0 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 1 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 2 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 3 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 4 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 5 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 6 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 7 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 8 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+Messung 9 STATUS= 0x80 ADC_GAS= 0 RANGE= 4
+=== ENDE ===
+$ mpremote connect /dev/ttyACM2 exec "from machine import Pin, I2C; import time; i2c = I2C(0, sda=Pin(2), scl=Pin(1), freq=100000); A = 0x77; r = lambda x: i2c.readfrom_mem(A, x, 1)[0]; print('=== BME688 GAS DEKODIER-TEST ===')
+for n in range(10):
+    i2c.writeto_mem(A, 0x74, bytes([r(0x74) & 0xFC | 1]))
+    time.sleep(0.2)
+    status = r(0x1D)
+    msb = r(0x2C)
+    lsb = r(0x2D)
+    adc_gas = (msb << 2) | (lsb >> 6)
+    gas_range = lsb & 0x0F
+    print('Messung', n, 'STATUS=', hex(status), 'ADC_GAS=', adc_gas, 'RANGE=', gas_range, '(Roh: 0x%02X 0x%02X)' % (msb, lsb))
+    time.sleep(0.5)
+print('=== ENDE ===')"
+=== BME688 GAS DEKODIER-TEST ===
+Messung 0 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 1 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 2 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 3 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 4 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 5 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 6 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 7 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 8 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+Messung 9 STATUS= 0x80 ADC_GAS= 0 RANGE= 4 (Roh: 0x00 0x04)
+=== ENDE ===
+$ 
+
